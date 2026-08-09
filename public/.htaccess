@@ -1,0 +1,24 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 禁止直接访问敏感文件
+    RewriteRule ^\.\.?(/|$) - [F,L]
+    RewriteRule ^(app|config|vendor|database\.sql|README\.md) - [F,L]
+
+    # 如果请求的是真实文件或目录，则直接服务
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 其余全部转发到 index.php
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# 禁止目录列表
+Options -Indexes
+
+# 隐藏 PHP 版本
+<IfModule mod_php.c>
+    php_flag expose_php Off
+</IfModule>
