@@ -1,0 +1,13 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 根目录禁止访问应用代码
+    RewriteRule ^(app|config|vendor|database\.sql|README\.md) - [F,L]
+
+    # 所有请求转交给 public/index.php
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [QSA,L]
+</IfModule>
+
+Options -Indexes
