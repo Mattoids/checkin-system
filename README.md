@@ -71,6 +71,13 @@ public/          Web 入口（静态资源 + index.php）
 database.sql     数据库结构
 ```
 
+## 浏览器兼容性
+
+本项目针对移动端浏览器（微信内置浏览器、iOS Safari、Android Chrome）优化，桌面端浏览器同样兼容。
+
+- 日期/时间选择器使用 HTML5 原生控件；桌面端通过 `HTMLInputElement.showPicker()` 触发，需要 Chrome 99+ / Edge 99+ / Safari 16+，旧版浏览器会自动回退到原生点击行为。
+- 推荐使用各平台最新版 Chromium 内核浏览器或 Safari 访问。
+
 ## 安全提示
 
 - 生产环境务必将 `.env` 中的 `APP_SECRET` 修改为随机长字符串。

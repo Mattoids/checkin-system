@@ -42,6 +42,7 @@ body {
     right: 0;
     bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
     z-index: 1;
@@ -416,6 +417,24 @@ body {
 
 .data-table tbody tr:last-child td {
     border-bottom: none;
+}
+
+/* 隐藏的日期/时间选择器：限制在表单组内，避免撑开页面 */
+.form-group {
+    position: relative;
+}
+
+.picker-input {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    border: none;
+    padding: 0;
+    margin: 0;
 }
 
 /* 开关按钮 */

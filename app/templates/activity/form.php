@@ -88,8 +88,8 @@ if ($isEdit && !empty($activity['end_time'])) {
             <div class="form-group">
                 <label>开始时间</label>
                 <input type="hidden" name="start_time" id="start-time-hidden" value="<?= $isEdit && $activity['start_time'] ? str_replace(' ', 'T', substr($activity['start_time'], 0, 16)) : '' ?>">
-                <input type="date" id="start-date" class="picker-input" data-picker-group="start" data-picker-type="date" value="<?= $v->e($startDate) ?>" tabindex="-1" style="position:absolute;opacity:0;pointer-events:none;">
-                <input type="time" id="start-time" class="picker-input" data-picker-group="start" data-picker-type="time" value="<?= $v->e($startTime) ?>" tabindex="-1" style="position:absolute;opacity:0;pointer-events:none;">
+                <input type="date" id="start-date" class="picker-input" data-picker-group="start" data-picker-type="date" value="<?= $v->e($startDate) ?>" tabindex="-1">
+                <input type="time" id="start-time" class="picker-input" data-picker-group="start" data-picker-type="time" value="<?= $v->e($startTime) ?>" tabindex="-1">
                 <div class="datetime-picker-trigger" data-picker-group="start" style="display:flex;align-items:center;gap:8px;">
                     <input type="text" id="start-display" readonly placeholder="请选择日期时间" value="<?= $v->e($startDisplay) ?>" style="flex:1;">
                     <span id="start-weekday" class="meta"><?= $v->e($startWeekday) ?></span>
@@ -98,8 +98,8 @@ if ($isEdit && !empty($activity['end_time'])) {
             <div class="form-group">
                 <label>结束时间</label>
                 <input type="hidden" name="end_time" id="end-time-hidden" value="<?= $isEdit && $activity['end_time'] ? str_replace(' ', 'T', substr($activity['end_time'], 0, 16)) : '' ?>">
-                <input type="date" id="end-date" class="picker-input" data-picker-group="end" data-picker-type="date" value="<?= $v->e($endDate) ?>" tabindex="-1" style="position:absolute;opacity:0;pointer-events:none;">
-                <input type="time" id="end-time" class="picker-input" data-picker-group="end" data-picker-type="time" value="<?= $v->e($endTime) ?>" tabindex="-1" style="position:absolute;opacity:0;pointer-events:none;">
+                <input type="date" id="end-date" class="picker-input" data-picker-group="end" data-picker-type="date" value="<?= $v->e($endDate) ?>" tabindex="-1">
+                <input type="time" id="end-time" class="picker-input" data-picker-group="end" data-picker-type="time" value="<?= $v->e($endTime) ?>" tabindex="-1">
                 <div class="datetime-picker-trigger" data-picker-group="end" style="display:flex;align-items:center;gap:8px;">
                     <input type="text" id="end-display" readonly placeholder="请选择日期时间" value="<?= $v->e($endDisplay) ?>" style="flex:1;">
                     <span id="end-weekday" class="meta"><?= $v->e($endWeekday) ?></span>
@@ -152,8 +152,15 @@ if ($isEdit && !empty($activity['end_time'])) {
 
     function openPicker(group, type) {
         var input = document.querySelector('.picker-input[data-picker-group="' + group + '"][data-picker-type="' + type + '"]');
-        if (input) {
-            input.focus();
+        if (!input) return;
+        input.focus();
+        if (typeof input.showPicker === 'function') {
+            try {
+                input.showPicker();
+            } catch (e) {
+                input.click();
+            }
+        } else {
             input.click();
         }
     }
