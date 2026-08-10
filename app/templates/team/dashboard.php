@@ -117,6 +117,13 @@ $endWeekday = $endDate ? '周' . $weekdays[(int) date('w', strtotime($endDate))]
     }
 
     document.querySelectorAll('input[type="date"][data-weekday-target]').forEach(function (input) {
+        input.addEventListener('click', function () {
+            if (typeof input.showPicker === 'function') {
+                try {
+                    input.showPicker();
+                } catch (e) {}
+            }
+        });
         updateWeekday(input);
         input.addEventListener('change', function () {
             updateWeekday(input);
