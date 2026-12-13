@@ -15,7 +15,14 @@ if (!$activity) {
     $buttonText = '未开始';
     $buttonDisabled = true;
     $buttonClass = 'disabled';
+} elseif (!$user) {
+    // 未登录：显示可点击的「登录」按钮，点击引导登录（js-checkin 会弹出登录框），
+    // 而不是灰掉的「不可签到」——团队活动未登录时 canAccess 为 false，会走到这里。
+    $buttonText = '登录';
+    $buttonDisabled = false;
+    $buttonClass = '';
 } elseif (!$canAccess) {
+    // 已登录但无权访问（如非团队成员）
     $buttonText = '不可签到';
     $buttonDisabled = true;
     $buttonClass = 'disabled';
