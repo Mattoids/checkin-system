@@ -60,8 +60,9 @@ abstract class BaseController
         Session::regenerate();
         Session::set('user_id', $user['id']);
         Session::set('user', $user);
-        // 签发「记住我」长期令牌，会话失效后可自动恢复登录
-        \App\Service\RememberService::issue((int) $user['id']);
+        // 签发「记住我」长期令牌：同一客户端已有有效令牌时复用，hash 保持稳定；
+        // 会话失效后的自动恢复仍会轮换令牌（防重放）。
+        \App\Service\RememberService::issue((int) $user['id'], true);
     }
 
     protected function logoutUser(): void

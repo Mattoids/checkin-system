@@ -88,7 +88,23 @@ final class WechatService
      */
     public function mockUser(): array
     {
-        $seed = substr(md5((string) time()), 0, 8);
+        // 开发环境：按「设备标识」生成稳定的 mock openid。
+        // 之前的 md5(time()) 每秒都变，导致每次一键登录都被当成新用户，
+        // 既无法验证「同设备复用令牌」，数据库也会不断堆积测试账号。
+        $device = $_COOKIE['checkin_mock_device'] ?? '';
+        if (!preg_match('/^[a-f0-9]{32}$/', $device)) {
+            $device = bin2hex(random_bytes(16));
+            if (PHP_SAPI !== 'cli' && !headers_sent()) {
+                setcookie('checkin_mock_device', $device, [
+                    'expires' => time() + 31536000,
+                    'path' => '/',
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+                $_COOKIE['checkin_mock_device'] = $device;
+            }
+        }
+        $seed = substr(md5($device), 0, 8);
         return [
             'openid' => 'mock_' . $seed,
             'unionid' => '',

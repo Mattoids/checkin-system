@@ -18,9 +18,32 @@ final class RememberService
     private const COOKIE = 'checkin_remember';
     private const SEPARATOR = '.';
 
-    /** 登录成功后签发令牌并写入长期 cookie */
-    public static function issue(int $userId): void
+    /**
+     * 签发令牌并写入长期 cookie。
+     *
+     * $reuseValidCookie=true 用于显式登录：客户端已持有属于该用户、且与库内哈希匹配的
+     * 有效令牌时直接复用——只续期 cookie，不写库、hash 保持不变，实现
+     * 「同一客户端一键登录始终绑定同一份令牌」。
+     * 会话自动恢复（restore）保持默认的 false，强制轮换令牌以防重放。
+     */
+    public static function issue(int $userId, bool $reuseValidCookie = false): void
     {
+        if ($reuseValidCookie) {
+            $raw = $_COOKIE[self::COOKIE] ?? '';
+            if ($raw !== '') {
+                $parsed = self::parseCookie($raw);
+                if ($parsed !== null && $parsed[0] === $userId) {
+                    $user = User::findById($userId);
+                    if ($user && !empty($user['remember_token_hash'])
+                        && hash_equals($user['remember_token_hash'], self::hash($parsed[1]))) {
+                        // 令牌有效且属于当前用户：仅续期 cookie，hash 保持稳定
+                        self::writeCookie($userId, $parsed[1]);
+                        return;
+                    }
+                }
+            }
+        }
+
         $token = bin2hex(random_bytes(32));
         User::update($userId, ['remember_token_hash' => self::hash($token)]);
         self::writeCookie($userId, $token);
