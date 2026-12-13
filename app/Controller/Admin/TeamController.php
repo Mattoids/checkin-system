@@ -314,6 +314,11 @@ final class TeamController extends BaseController
             }
         }
 
+        // 成员按合计签到次数倒序排列（合计相同保持原顺序）
+        usort($members, static function (array $a, array $b) use ($memberTotal): int {
+            return ($memberTotal[(int) $b['user_id']] ?? 0) <=> ($memberTotal[(int) $a['user_id']] ?? 0);
+        });
+
         return [
             'members' => $members,
             'activities' => $activities,

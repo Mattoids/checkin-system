@@ -164,6 +164,12 @@ $roleLabel = static function (string $role): string {
                 </thead>
                 <tbody>
                 <?php foreach ($members as $member): ?>
+                    <?php
+                    // 导出样式下隐藏合计为 0 的成员行（不影响「活动合计」行，其统计自签到数据）
+                    if (($memberTotal[(int) $member['user_id']] ?? 0) === 0) {
+                        continue;
+                    }
+                    ?>
                     <tr>
                         <td><?= htmlspecialchars($member['team_nickname'] ?: '未命名用户') ?></td>
                         <td><?= $roleLabel((string) $member['role']) ?></td>
