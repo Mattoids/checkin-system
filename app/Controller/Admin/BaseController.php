@@ -48,7 +48,7 @@ abstract class BaseController
     {
         $admin = $this->currentAdmin();
         if (!$admin) {
-            Response::redirect('/admin/login');
+            Response::redirect(admin_url('/admin/login'));
         }
         return $admin;
     }
@@ -73,10 +73,10 @@ abstract class BaseController
         Response::redirect($url);
     }
 
-    protected function success(string $message, string $redirect = '/admin'): void
+    protected function success(string $message, string $redirect = ''): void
     {
         $this->flash($message);
-        $this->redirect($redirect);
+        $this->redirect($redirect !== '' ? $redirect : admin_url('/admin'));
     }
 
     protected function error(string $message, string $redirect = ''): void
@@ -85,7 +85,7 @@ abstract class BaseController
         if ($redirect !== '') {
             $this->redirect($redirect);
         }
-        $this->redirect($_SERVER['HTTP_REFERER'] ?? '/admin');
+        $this->redirect($_SERVER['HTTP_REFERER'] ?? admin_url('/admin'));
     }
 
     /**

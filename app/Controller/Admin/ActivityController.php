@@ -85,7 +85,7 @@ final class ActivityController extends BaseController
         $validation = $this->activityService->validate($request->all());
 
         if (!$validation['valid']) {
-            $this->error(implode('；', $validation['errors']), '/admin/activities/create');
+            $this->error(implode('；', $validation['errors']), admin_url('/admin/activities/create'));
         }
 
         $data = $validation['data'];
@@ -94,7 +94,7 @@ final class ActivityController extends BaseController
         $data['creator_id'] = 0;
 
         Activity::create($data);
-        $this->success('活动创建成功', '/admin/activities');
+        $this->success('活动创建成功', admin_url('/admin/activities'));
     }
 
     public function edit(Request $request, array $params): void
@@ -117,7 +117,7 @@ final class ActivityController extends BaseController
         $validation = $this->activityService->validate($request->all(), true);
 
         if (!$validation['valid']) {
-            $this->error(implode('；', $validation['errors']), '/admin/activities/' . $activity['act_id'] . '/edit');
+            $this->error(implode('；', $validation['errors']), admin_url('/admin/activities/' . $activity['act_id'] . '/edit'));
         }
 
         $data = $validation['data'];
@@ -127,7 +127,7 @@ final class ActivityController extends BaseController
         }
 
         Activity::update((int) $activity['id'], $data);
-        $this->success('活动已更新', '/admin/activities');
+        $this->success('活动已更新', admin_url('/admin/activities'));
     }
 
     public function delete(Request $request, array $params): void
@@ -142,11 +142,11 @@ final class ActivityController extends BaseController
             Db::commit();
         } catch (\Throwable $e) {
             Db::rollback();
-            $this->error('删除失败：' . $e->getMessage(), '/admin/activities');
+            $this->error('删除失败：' . $e->getMessage(), admin_url('/admin/activities'));
             return;
         }
 
-        $this->success('活动已删除', '/admin/activities');
+        $this->success('活动已删除', admin_url('/admin/activities'));
     }
 
     /**
@@ -161,7 +161,7 @@ final class ActivityController extends BaseController
     {
         $activity = Activity::findByActId($actId);
         if (!$activity) {
-            $this->error('活动不存在', '/admin/activities');
+            $this->error('活动不存在', admin_url('/admin/activities'));
             return [];
         }
         return $activity;

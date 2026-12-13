@@ -20,7 +20,7 @@ $displayName = static function (array $u): string {
         <h1 class="page-title">合并用户</h1>
         <p class="page-sub">将多个账号的数据合并到一个保留账号，被合并账号将删除</p>
     </div>
-    <a class="btn btn-ghost" href="/admin/users">返回用户列表</a>
+    <a class="btn btn-ghost" href="<?= admin_url('/admin/users') ?>">返回用户列表</a>
 </div>
 
 <div class="card">
@@ -33,10 +33,10 @@ $displayName = static function (array $u): string {
             若两个账号对同一活动 + 日期都有签到，或同属一个团队，则保留账号的数据优先。此操作不可恢复。
         </div>
 
-        <form method="get" action="/admin/users/merge" class="filter-form" style="margin-bottom:16px;">
+        <form method="get" action="<?= admin_url('/admin/users/merge') ?>" class="filter-form" style="margin-bottom:16px;">
             <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="搜索用户名/昵称" class="filter-input">
             <button type="submit" class="btn btn-ghost btn-sm">筛选</button>
-            <a href="/admin/users/merge" class="btn btn-ghost btn-sm">重置</a>
+            <a href="<?= admin_url('/admin/users/merge') ?>" class="btn btn-ghost btn-sm">重置</a>
         </form>
 
         <?php if (empty($users)): ?>
@@ -44,7 +44,7 @@ $displayName = static function (array $u): string {
                 <p><?= $search !== '' ? '没有匹配的用户' : '暂无用户' ?></p>
             </div>
         <?php else: ?>
-            <form method="post" action="/admin/users/merge" onsubmit="return confirm('确定要合并这些账号吗？被合并的账号将删除，此操作不可恢复。');">
+            <form method="post" action="<?= admin_url('/admin/users/merge') ?>" onsubmit="return confirm('确定要合并这些账号吗？被合并的账号将删除，此操作不可恢复。');">
                 <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
 
                 <div class="form-group">
@@ -77,7 +77,7 @@ $displayName = static function (array $u): string {
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">确认合并</button>
-                    <a class="btn btn-ghost" href="/admin/users">取消</a>
+                    <a class="btn btn-ghost" href="<?= admin_url('/admin/users') ?>">取消</a>
                 </div>
             </form>
         <?php endif; ?>

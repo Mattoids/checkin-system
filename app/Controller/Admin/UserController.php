@@ -56,7 +56,7 @@ final class UserController extends BaseController
         $userId = (int) ($params['id'] ?? 0);
         $user = User::findById($userId);
         if (!$user) {
-            $this->error('用户不存在', '/admin/users');
+            $this->error('用户不存在', admin_url('/admin/users'));
             return;
         }
 
@@ -95,7 +95,7 @@ final class UserController extends BaseController
         $userId = (int) ($params['id'] ?? 0);
         $user = User::findById($userId);
         if (!$user) {
-            $this->error('用户不存在', '/admin/users');
+            $this->error('用户不存在', admin_url('/admin/users'));
             return;
         }
 
@@ -107,11 +107,11 @@ final class UserController extends BaseController
             Db::commit();
         } catch (\Throwable $e) {
             Db::rollback();
-            $this->error('删除失败：' . $e->getMessage(), '/admin/users');
+            $this->error('删除失败：' . $e->getMessage(), admin_url('/admin/users'));
             return;
         }
 
-        $this->success('用户已删除', '/admin/users');
+        $this->success('用户已删除', admin_url('/admin/users'));
     }
 
     /**
@@ -160,21 +160,21 @@ final class UserController extends BaseController
         $sourceIds = array_values(array_unique($sourceIds));
 
         if ($targetId <= 0) {
-            $this->error('请选择保留账号', '/admin/users/merge');
+            $this->error('请选择保留账号', admin_url('/admin/users/merge'));
             return;
         }
         if (empty($sourceIds)) {
-            $this->error('请至少选择一个被合并账号', '/admin/users/merge');
+            $this->error('请至少选择一个被合并账号', admin_url('/admin/users/merge'));
             return;
         }
 
         $result = User::mergeInto($targetId, $sourceIds);
         if (!$result['success']) {
-            $this->error($result['message'], '/admin/users/merge');
+            $this->error($result['message'], admin_url('/admin/users/merge'));
             return;
         }
 
-        $this->success('用户合并成功', '/admin/users');
+        $this->success('用户合并成功', admin_url('/admin/users'));
     }
 
     /**
@@ -187,10 +187,10 @@ final class UserController extends BaseController
 
         $result = User::clearPassword($userId);
         if (!$result['success']) {
-            $this->error($result['message'], '/admin/users');
+            $this->error($result['message'], admin_url('/admin/users'));
             return;
         }
 
-        $this->success($result['message'], '/admin/users');
+        $this->success($result['message'], admin_url('/admin/users'));
     }
 }

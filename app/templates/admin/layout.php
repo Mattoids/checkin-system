@@ -19,10 +19,10 @@ $flashMessage = $flash['message'] ?? '';
 $flashType = $flash['type'] ?? 'success';
 
 $navItems = [
-    'dashboard' => ['label' => '仪表盘', 'url' => '/admin', 'icon' => 'dashboard'],
-    'activities' => ['label' => '活动管理', 'url' => '/admin/activities', 'icon' => 'activity'],
-    'users' => ['label' => '用户管理', 'url' => '/admin/users', 'icon' => 'users'],
-    'teams' => ['label' => '团队管理', 'url' => '/admin/teams', 'icon' => 'teams'],
+    'dashboard' => ['label' => '仪表盘', 'url' => admin_url('/admin'), 'icon' => 'dashboard'],
+    'activities' => ['label' => '活动管理', 'url' => admin_url('/admin/activities'), 'icon' => 'activity'],
+    'users' => ['label' => '用户管理', 'url' => admin_url('/admin/users'), 'icon' => 'users'],
+    'teams' => ['label' => '团队管理', 'url' => admin_url('/admin/teams'), 'icon' => 'teams'],
 ];
 $currentNav = $activeNav ?? '';
 
@@ -78,8 +78,8 @@ if (file_exists($cssPath)) {
                 </div>
             </div>
             <div class="sidebar-actions">
-                <a href="/admin/change-password" class="sidebar-action">修改密码</a>
-                <a href="/admin/logout" class="sidebar-action danger">退出登录</a>
+                <a href="<?= admin_url('/admin/change-password') ?>" class="sidebar-action">修改密码</a>
+                <a href="<?= admin_url('/admin/logout') ?>" class="sidebar-action danger">退出登录</a>
             </div>
         </div>
     </aside>

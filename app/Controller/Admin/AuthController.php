@@ -19,7 +19,7 @@ final class AuthController extends BaseController
     public function login(Request $request): void
     {
         if ($this->currentAdmin()) {
-            $this->redirect('/admin');
+            $this->redirect(admin_url('/admin'));
             return;
         }
 
@@ -35,7 +35,7 @@ final class AuthController extends BaseController
                 $error = '用户名或密码错误';
             } else {
                 $this->loginAdmin($admin);
-                $this->redirect('/admin');
+                $this->redirect(admin_url('/admin'));
                 return;
             }
         }
@@ -51,7 +51,7 @@ final class AuthController extends BaseController
     {
         $this->logoutAdmin();
         $this->flash('已退出登录');
-        $this->redirect('/admin/login');
+        $this->redirect(admin_url('/admin/login'));
     }
 
     /**
@@ -67,21 +67,21 @@ final class AuthController extends BaseController
             $confirm = (string) $request->post('confirm_password', '');
 
             if ($new === '' || $confirm === '') {
-                $this->error('新密码不能为空', '/admin/change-password');
+                $this->error('新密码不能为空', admin_url('/admin/change-password'));
             }
             if ($new !== $confirm) {
-                $this->error('两次输入的新密码不一致', '/admin/change-password');
+                $this->error('两次输入的新密码不一致', admin_url('/admin/change-password'));
             }
 
             $result = Admin::changePassword((int) $admin['id'], $old, $new);
             if (!$result['success']) {
-                $this->error($result['message'], '/admin/change-password');
+                $this->error($result['message'], admin_url('/admin/change-password'));
             }
 
             // 密码已变更，强制重新登录
             $this->flash('密码修改成功，请使用新密码重新登录');
             $this->logoutAdmin();
-            $this->redirect('/admin/login');
+            $this->redirect(admin_url('/admin/login'));
             return;
         }
 

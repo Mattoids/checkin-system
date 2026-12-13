@@ -10,8 +10,8 @@ $name = (string) ($team['name'] ?? '');
 $code = (string) ($team['team_code'] ?? '');
 
 $action = $isEdit
-    ? '/admin/teams/' . (int) ($team['id'] ?? 0) . '/update'
-    : '/admin/teams/store';
+    ? admin_url('/admin/teams/' . (int) ($team['id'] ?? 0) . '/update')
+    : admin_url('/admin/teams/store');
 ?>
 
 <div class="page-header">
@@ -19,7 +19,7 @@ $action = $isEdit
         <h1 class="page-title"><?= $isEdit ? '编辑团队' : '创建团队' ?></h1>
         <p class="page-sub"><?= $isEdit ? '修改团队名称' : '创建一个新的团队' ?></p>
     </div>
-    <a class="btn btn-ghost" href="/admin/teams">返回列表</a>
+    <a class="btn btn-ghost" href="<?= admin_url('/admin/teams') ?>">返回列表</a>
 </div>
 
 <div class="card form-card">
@@ -45,7 +45,7 @@ $action = $isEdit
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><?= $isEdit ? '保存修改' : '立即创建' ?></button>
-            <a class="btn btn-ghost" href="/admin/teams">取消</a>
+            <a class="btn btn-ghost" href="<?= admin_url('/admin/teams') ?>">取消</a>
         </div>
     </form>
 </div>

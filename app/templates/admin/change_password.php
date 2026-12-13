@@ -23,7 +23,7 @@ $adminName = trim((string) ($admin['username'] ?? ''));
             </div>
         </div>
 
-        <form class="pw-change-form" method="post" action="/admin/change-password" autocomplete="off">
+        <form class="pw-change-form" method="post" action="<?= admin_url('/admin/change-password') ?>" autocomplete="off">
             <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
 
             <div class="form-group">

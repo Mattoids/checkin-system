@@ -12,17 +12,17 @@ $pg = $pg ?? ['page' => 1, 'totalPages' => 1, 'hasPrev' => false, 'hasNext' => f
         <h1 class="page-title">团队管理</h1>
         <p class="page-sub">共 <?= (int) $pg['total'] ?> 个团队</p>
     </div>
-    <a class="btn btn-primary" href="/admin/teams/create">
+    <a class="btn btn-primary" href="<?= admin_url('/admin/teams/create') ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         创建团队
     </a>
 </div>
 
 <div class="filter-bar">
-    <form class="filter-form" method="get" action="/admin/teams">
+    <form class="filter-form" method="get" action="<?= admin_url('/admin/teams') ?>">
         <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="搜索团队名称" class="filter-input">
         <button type="submit" class="btn btn-primary btn-sm">筛选</button>
-        <a href="/admin/teams" class="btn btn-ghost btn-sm">重置</a>
+        <a href="<?= admin_url('/admin/teams') ?>" class="btn btn-ghost btn-sm">重置</a>
     </form>
 </div>
 
@@ -56,9 +56,9 @@ $pg = $pg ?? ['page' => 1, 'totalPages' => 1, 'hasPrev' => false, 'hasNext' => f
                         <td><?= htmlspecialchars(date('Y-m-d', strtotime((string) $t['created_at']))) ?></td>
                         <td class="right">
                             <div class="row-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/teams/<?= $tid ?>/members">成员</a>
-                                <a class="btn btn-ghost btn-sm" href="/admin/teams/<?= $tid ?>/edit">编辑</a>
-                                <form method="post" action="/admin/teams/<?= $tid ?>/delete" class="inline-form" onsubmit="return confirm('确定要删除该团队吗？删除后无法恢复。');">
+                                <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/teams/' . $tid . '/members') ?>">成员</a>
+                                <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/teams/' . $tid . '/edit') ?>">编辑</a>
+                                <form method="post" action="<?= admin_url('/admin/teams/' . $tid . '/delete') ?>" class="inline-form" onsubmit="return confirm('确定要删除该团队吗？删除后无法恢复。');">
                                     <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
                                     <button type="submit" class="btn btn-danger btn-sm">删除</button>
                                 </form>

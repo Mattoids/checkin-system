@@ -80,6 +80,21 @@ function envBool(string $key, bool $default = false): bool
     return $bool ?? $default;
 }
 
+/**
+ * 生成管理端 URL：配置 ADMIN_ENTRY 时自动拼接安全入口前缀。
+ * 所有管理端链接、表单 action、重定向地址均应通过此函数生成，确保携带入口前缀。
+ * 示例：admin_url('/admin/login') => /{ADMIN_ENTRY}/admin/login（未配置入口时为 /admin/login）
+ */
+function admin_url(string $path = ''): string
+{
+    $entry = trim((string) env('ADMIN_ENTRY', ''));
+    $suffix = $path === '' ? '' : '/' . ltrim($path, '/');
+    if ($entry === '') {
+        return $suffix !== '' ? $suffix : '/admin';
+    }
+    return '/' . trim($entry, '/') . $suffix;
+}
+
 loadEnv(APP_ROOT . '/.env');
 
 $config = [

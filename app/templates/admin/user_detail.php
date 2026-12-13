@@ -24,7 +24,7 @@ $createTime = isset($user['created_at']) ? date('Y-m-d H:i', strtotime((string) 
         <h1 class="page-title">用户详情</h1>
         <p class="page-sub">#[<?= (int) ($user['id'] ?? 0) ?>] <?= htmlspecialchars($displayName) ?></p>
     </div>
-    <a class="btn btn-ghost" href="/admin/users">返回列表</a>
+    <a class="btn btn-ghost" href="<?= admin_url('/admin/users') ?>">返回列表</a>
 </div>
 
 <div class="detail-grid">
@@ -51,7 +51,7 @@ $createTime = isset($user['created_at']) ? date('Y-m-d H:i', strtotime((string) 
             </div>
         </div>
         <div style="padding: 12px 20px 20px; border-top: 1px solid var(--border);">
-            <form method="post" action="/admin/users/<?= (int) ($user['id'] ?? 0) ?>/clear-password" onsubmit="return confirm('确定要清空该用户的登录密码吗？清空后该用户仅用用户名即可登录。');">
+            <form method="post" action="<?= admin_url('/admin/users/' . (int) ($user['id'] ?? 0) . '/clear-password') ?>" onsubmit="return confirm('确定要清空该用户的登录密码吗？清空后该用户仅用用户名即可登录。');">
                 <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
                 <button type="submit" class="btn btn-ghost btn-sm">清空密码</button>
             </form>

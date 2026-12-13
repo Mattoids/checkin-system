@@ -20,14 +20,14 @@ $displayName = static function (array $u): string {
         <h1 class="page-title">用户管理</h1>
         <p class="page-sub">共 <?= (int) $pg['total'] ?> 个用户</p>
     </div>
-    <a class="btn btn-primary" href="/admin/users/merge">合并用户</a>
+    <a class="btn btn-primary" href="<?= admin_url('/admin/users/merge') ?>">合并用户</a>
 </div>
 
 <div class="filter-bar">
-    <form class="filter-form" method="get" action="/admin/users">
+    <form class="filter-form" method="get" action="<?= admin_url('/admin/users') ?>">
         <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="搜索用户名/昵称" class="filter-input">
         <button type="submit" class="btn btn-primary btn-sm">筛选</button>
-        <a href="/admin/users" class="btn btn-ghost btn-sm">重置</a>
+        <a href="<?= admin_url('/admin/users') ?>" class="btn btn-ghost btn-sm">重置</a>
     </form>
 </div>
 
@@ -68,12 +68,12 @@ $displayName = static function (array $u): string {
                         <td><?= htmlspecialchars(date('Y-m-d', strtotime((string) $u['created_at']))) ?></td>
                         <td class="right">
                             <div class="row-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/users/<?= $uid ?>">详情</a>
-                                <form method="post" action="/admin/users/<?= $uid ?>/clear-password" class="inline-form" onsubmit="return confirm('确定要清空 <?= htmlspecialchars($displayName($u)) ?> 的登录密码吗？');">
+                                <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/users/' . $uid) ?>">详情</a>
+                                <form method="post" action="<?= admin_url('/admin/users/' . $uid . '/clear-password') ?>" class="inline-form" onsubmit="return confirm('确定要清空 <?= htmlspecialchars($displayName($u)) ?> 的登录密码吗？');">
                                     <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
                                     <button type="submit" class="btn btn-ghost btn-sm">清空密码</button>
                                 </form>
-                                <form method="post" action="/admin/users/<?= $uid ?>/delete" class="inline-form" onsubmit="return confirm('确定要删除该用户吗？删除后无法恢复。');">
+                                <form method="post" action="<?= admin_url('/admin/users/' . $uid . '/delete') ?>" class="inline-form" onsubmit="return confirm('确定要删除该用户吗？删除后无法恢复。');">
                                     <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
                                     <button type="submit" class="btn btn-danger btn-sm">删除</button>
                                 </form>

@@ -22,8 +22,8 @@ $startValue = $toLocal((string) ($activity['start_time'] ?? ''));
 $endValue = $toLocal((string) ($activity['end_time'] ?? ''));
 
 $action = $isEdit
-    ? '/admin/activities/' . rawurlencode((string) ($activity['act_id'] ?? '')) . '/update'
-    : '/admin/activities/store';
+    ? admin_url('/admin/activities/' . rawurlencode((string) ($activity['act_id'] ?? '')) . '/update')
+    : admin_url('/admin/activities/store');
 ?>
 
 <div class="page-header">
@@ -31,7 +31,7 @@ $action = $isEdit
         <h1 class="page-title"><?= $isEdit ? '编辑活动' : '创建活动' ?></h1>
         <p class="page-sub"><?= $isEdit ? '修改活动信息后保存' : '创建一个新的签到活动' ?></p>
     </div>
-    <a class="btn btn-ghost" href="/admin/activities">返回列表</a>
+    <a class="btn btn-ghost" href="<?= admin_url('/admin/activities') ?>">返回列表</a>
 </div>
 
 <div class="card form-card">
@@ -96,7 +96,7 @@ $action = $isEdit
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><?= $isEdit ? '保存修改' : '立即创建' ?></button>
-            <a class="btn btn-ghost" href="/admin/activities">取消</a>
+            <a class="btn btn-ghost" href="<?= admin_url('/admin/activities') ?>">取消</a>
         </div>
     </form>
 </div>

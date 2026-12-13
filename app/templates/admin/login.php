@@ -42,7 +42,7 @@ if (file_exists($cssPath)) {
             <div class="flash flash-error"><?= htmlspecialchars($errorMessage) ?></div>
         <?php endif; ?>
 
-        <form class="login-form" method="post" action="/admin/login" autocomplete="off">
+        <form class="login-form" method="post" action="<?= admin_url('/admin/login') ?>" autocomplete="off">
             <input type="hidden" name="_token" value="<?= \App\Core\Session::csrfToken() ?>">
             <div class="form-group">
                 <label for="username">用户名</label>

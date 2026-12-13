@@ -66,7 +66,7 @@ final class TeamController extends BaseController
         $this->requireAdmin();
         $name = trim((string) $request->post('name', ''));
         if ($name === '' || mb_strlen($name) > 100) {
-            $this->error('团队名称不能为空且不超过 100 字', '/admin/teams/create');
+            $this->error('团队名称不能为空且不超过 100 字', admin_url('/admin/teams/create'));
         }
 
         $code = $this->generateCode();
@@ -77,7 +77,7 @@ final class TeamController extends BaseController
             'creator_id' => 0,
         ]);
 
-        $this->success('团队创建成功', '/admin/teams');
+        $this->success('团队创建成功', admin_url('/admin/teams'));
     }
 
     public function edit(Request $request, array $params): void
@@ -98,11 +98,11 @@ final class TeamController extends BaseController
         $team = $this->findTeamOrFail((int) ($params['id'] ?? 0));
         $name = trim((string) $request->post('name', ''));
         if ($name === '' || mb_strlen($name) > 100) {
-            $this->error('团队名称不能为空且不超过 100 字', '/admin/teams/' . (int) $team['id'] . '/edit');
+            $this->error('团队名称不能为空且不超过 100 字', admin_url('/admin/teams/' . (int) $team['id'] . '/edit'));
         }
 
         Team::update((int) $team['id'], ['name' => $name]);
-        $this->success('团队已更新', '/admin/teams');
+        $this->success('团队已更新', admin_url('/admin/teams'));
     }
 
     public function delete(Request $request, array $params): void
@@ -123,11 +123,11 @@ final class TeamController extends BaseController
             Db::commit();
         } catch (\Throwable $e) {
             Db::rollback();
-            $this->error('删除失败：' . $e->getMessage(), '/admin/teams');
+            $this->error('删除失败：' . $e->getMessage(), admin_url('/admin/teams'));
             return;
         }
 
-        $this->success('团队已删除', '/admin/teams');
+        $this->success('团队已删除', admin_url('/admin/teams'));
     }
 
     public function members(Request $request, array $params): void
@@ -153,11 +153,11 @@ final class TeamController extends BaseController
         $team = $this->findTeamOrFail((int) ($params['id'] ?? 0));
         $userId = (int) $request->post('user_id', 0);
         if ($userId <= 0) {
-            $this->error('参数错误', '/admin/teams/' . (int) $team['id'] . '/members');
+            $this->error('参数错误', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
         }
 
         TeamMember::removeMember((int) $team['id'], $userId);
-        $this->success('已移除成员', '/admin/teams/' . (int) $team['id'] . '/members');
+        $this->success('已移除成员', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
     }
 
     public function setRole(Request $request, array $params): void
@@ -168,31 +168,31 @@ final class TeamController extends BaseController
         $role = (string) $request->post('role', '');
 
         if (!in_array($role, ['owner', 'admin', 'member'], true)) {
-            $this->error('角色不正确', '/admin/teams/' . (int) $team['id'] . '/members');
+            $this->error('角色不正确', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
         }
         if ($userId <= 0) {
-            $this->error('参数错误', '/admin/teams/' . (int) $team['id'] . '/members');
+            $this->error('参数错误', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
         }
 
         // 不能移除唯一的创建者（owner）
         if ($role !== 'owner') {
             $current = TeamMember::getRole((int) $team['id'], $userId);
             if ($current === 'owner') {
-                $this->error('不能降级创建者', '/admin/teams/' . (int) $team['id'] . '/members');
+                $this->error('不能降级创建者', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
             }
         }
 
         if (!TeamMember::setRole((int) $team['id'], $userId, $role)) {
-            $this->error('设置角色失败', '/admin/teams/' . (int) $team['id'] . '/members');
+            $this->error('设置角色失败', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
         }
-        $this->success('角色已更新', '/admin/teams/' . (int) $team['id'] . '/members');
+        $this->success('角色已更新', admin_url('/admin/teams/' . (int) $team['id'] . '/members'));
     }
 
     private function findTeamOrFail(int $id): array
     {
         $team = Team::findById($id);
         if (!$team) {
-            $this->error('团队不存在', '/admin/teams');
+            $this->error('团队不存在', admin_url('/admin/teams'));
             return [];
         }
         return $team;

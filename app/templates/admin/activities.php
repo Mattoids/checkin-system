@@ -32,14 +32,14 @@ $statusOf = static function (array $a): array {
         <h1 class="page-title">活动管理</h1>
         <p class="page-sub">共 <?= (int) $pg['total'] ?> 个活动</p>
     </div>
-    <a class="btn btn-primary" href="/admin/activities/create">
+    <a class="btn btn-primary" href="<?= admin_url('/admin/activities/create') ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         创建活动
     </a>
 </div>
 
 <div class="filter-bar">
-    <form class="filter-form" method="get" action="/admin/activities">
+    <form class="filter-form" method="get" action="<?= admin_url('/admin/activities') ?>">
         <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="搜索活动标题" class="filter-input">
         <select name="team_id" class="filter-select">
             <option value="0" <?= $teamId === 0 ? 'selected' : '' ?>>全部团队</option>
@@ -48,7 +48,7 @@ $statusOf = static function (array $a): array {
             <?php endforeach; ?>
         </select>
         <button type="submit" class="btn btn-primary btn-sm">筛选</button>
-        <a href="/admin/activities" class="btn btn-ghost btn-sm">重置</a>
+        <a href="<?= admin_url('/admin/activities') ?>" class="btn btn-ghost btn-sm">重置</a>
     </form>
 </div>
 
@@ -90,7 +90,7 @@ $statusOf = static function (array $a): array {
                         <td><span class="badge badge-<?= $st['type'] ?>"><?= $st['label'] ?></span></td>
                         <td class="right">
                             <div class="row-actions">
-                                <a class="btn btn-ghost btn-sm" href="/admin/activities/<?= htmlspecialchars($a['act_id']) ?>/edit">编辑</a>
+                                <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/activities/' . htmlspecialchars($a['act_id']) . '/edit') ?>">编辑</a>
                             </div>
                         </td>
                     </tr>
