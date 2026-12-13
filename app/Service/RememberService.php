@@ -61,11 +61,18 @@ final class RememberService
             return;
         }
 
+        // 已登录优先：不依赖 remember cookie，历史账号即便没有 cookie 也能补签
+        $sessionUid = (int) Session::get('user_id', 0);
+        if ($sessionUid > 0) {
+            self::maintainLoggedIn($sessionUid);
+            return;
+        }
+
+        // 未登录：凭长期令牌恢复登录
         $raw = $_COOKIE[self::COOKIE] ?? '';
         if ($raw === '') {
             return;
         }
-
         $parsed = self::parseCookie($raw);
         if ($parsed === null) {
             self::clearCookie();
@@ -73,23 +80,6 @@ final class RememberService
         }
         [$uid, $token] = $parsed;
 
-        $sessionUid = (int) Session::get('user_id', 0);
-        if ($sessionUid > 0) {
-            // 已登录：令牌属于当前用户则仅续期，否则按当前登录用户重新签发
-            $user = User::findById($sessionUid);
-            if (!$user) {
-                self::clear();
-                return;
-            }
-            if ($sessionUid !== $uid) {
-                self::issue($sessionUid);
-            } else {
-                self::writeCookie($uid, $token);
-            }
-            return;
-        }
-
-        // 未登录：校验长期令牌并恢复登录
         $user = User::findById($uid);
         if (!$user || empty($user['remember_token_hash'])
             || !hash_equals($user['remember_token_hash'], self::hash($token))) {
@@ -102,6 +92,37 @@ final class RememberService
         Session::set('user', $user);
         // 恢复即轮换令牌，防止旧令牌被重放
         self::issue((int) $user['id']);
+    }
+
+    /**
+     * 已登录时维护长期令牌：
+     * - 历史账号已登录但 hash 为空，自动补签（自愈，使其获得长期免登录能力）；
+     * - hash 已存在且 cookie 属于当前用户，仅续期、保持 hash 稳定；
+     * - 无有效 cookie 或属于其他用户，按当前登录用户重新签发。
+     */
+    private static function maintainLoggedIn(int $sessionUid): void
+    {
+        $user = User::findById($sessionUid);
+        if (!$user) {
+            self::clear();
+            return;
+        }
+
+        if (empty($user['remember_token_hash'])) {
+            // 自愈：老账号已登录但从未签发过令牌
+            self::issue($sessionUid);
+            return;
+        }
+
+        $raw = $_COOKIE[self::COOKIE] ?? '';
+        $parsed = $raw !== '' ? self::parseCookie($raw) : null;
+        if ($parsed !== null && $parsed[0] === $sessionUid) {
+            // 同设备复用：令牌属于当前用户，仅续期 cookie
+            self::writeCookie($sessionUid, $parsed[1]);
+        } else {
+            // 无有效 cookie 或换号，重新签发
+            self::issue($sessionUid);
+        }
     }
 
     /** 退出登录：清除数据库令牌与 cookie */
