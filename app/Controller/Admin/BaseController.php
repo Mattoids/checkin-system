@@ -145,7 +145,9 @@ abstract class BaseController
         $query['page'] = $page;
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
         $qs = http_build_query($query);
-        return $path . ($qs !== '' ? '?' . $qs : '');
+        // 安全入口中间件已把 REQUEST_URI 中的入口前缀剥离，
+        // 这里必须经 admin_url() 补回，否则分页链接会因缺失前缀被拦截（404）
+        return admin_url($path) . ($qs !== '' ? '?' . $qs : '');
     }
 
     /**
