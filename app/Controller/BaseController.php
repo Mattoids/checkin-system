@@ -60,10 +60,15 @@ abstract class BaseController
         Session::regenerate();
         Session::set('user_id', $user['id']);
         Session::set('user', $user);
+        // 签发「记住我」长期令牌，会话失效后可自动恢复登录
+        \App\Service\RememberService::issue((int) $user['id']);
     }
 
     protected function logoutUser(): void
     {
+        $userId = (int) Session::get('user_id', 0);
+        // 同时作废数据库中的长期令牌
+        \App\Service\RememberService::clear($userId > 0 ? $userId : null);
         Session::delete('user_id');
         Session::delete('user');
         Session::regenerate();

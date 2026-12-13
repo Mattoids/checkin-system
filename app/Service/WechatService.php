@@ -36,7 +36,8 @@ final class WechatService
             'appid' => $this->appId,
             'redirect_uri' => $callback,
             'response_type' => 'code',
-            'scope' => 'snsapi_userinfo',
+            // snsapi_base：静默授权，用户无感知，仅换取 openid（拿不到昵称/头像）
+            'scope' => 'snsapi_base',
             'state' => $state,
         ];
 
@@ -72,22 +73,13 @@ final class WechatService
             return null;
         }
 
-        $userUrl = 'https://api.weixin.qq.com/sns/userinfo?' . http_build_query([
-            'access_token' => $token['access_token'],
-            'openid' => $token['openid'],
-            'lang' => 'zh_CN',
-        ]);
-
-        $info = $this->httpGet($userUrl);
-        if (empty($info['openid'])) {
-            return null;
-        }
-
+        // snsapi_base 静默授权只返回 openid/unionid，用户无感知；
+        // 不去请求 sns/userinfo（该接口需要 snsapi_userinfo scope，静默模式下会失败）。
         return [
-            'openid' => $info['openid'],
-            'unionid' => $info['unionid'] ?? '',
-            'nickname' => $info['nickname'] ?? '',
-            'avatar' => $info['headimgurl'] ?? '',
+            'openid' => $token['openid'],
+            'unionid' => $token['unionid'] ?? '',
+            'nickname' => '',
+            'avatar' => '',
         ];
     }
 

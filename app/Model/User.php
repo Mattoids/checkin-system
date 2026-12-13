@@ -30,10 +30,12 @@ final class User extends BaseModel
             return $user;
         }
 
+        $nickname = trim((string) ($userInfo['nickname'] ?? ''));
         $id = self::create([
             'openid' => $openid ?: null,
             'unionid' => $userInfo['unionid'] ?: null,
-            'nickname' => $userInfo['nickname'] ?? '',
+            // snsapi_base 静默授权拿不到昵称，给个默认值，用户可在「我的」里修改
+            'nickname' => $nickname !== '' ? $nickname : '微信用户',
             'avatar' => $userInfo['avatar'] ?? '',
         ]);
 

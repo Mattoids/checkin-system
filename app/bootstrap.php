@@ -89,6 +89,8 @@ $config = [
         'base_url' => env('APP_BASE_URL', '/'),
         'timezone' => env('APP_TIMEZONE', 'Asia/Shanghai'),
         'secret' => env('APP_SECRET', 'ChangeThisSecretInProduction'),
+        // 登录态保留时长（秒），默认 1 年；session 与「记住我」令牌共用
+        'session_lifetime' => (int) env('SESSION_LIFETIME', 31536000),
     ],
     'db' => [
         'host' => env('DB_HOST', '127.0.0.1'),
@@ -118,6 +120,9 @@ $config = [
 
 date_default_timezone_set($config['app']['timezone']);
 
-App\Core\Session::start($config['app']['secret']);
+App\Core\Session::start($config['app']['secret'], $config['app']['session_lifetime']);
 App\Core\Cache::init($config['redis']);
 App\Core\Db::init($config['db']);
+
+// 会话失效时，凭「记住我」长期令牌自动恢复登录（需在 DB 初始化之后）
+App\Service\RememberService::restore();

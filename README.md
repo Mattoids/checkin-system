@@ -10,6 +10,7 @@
 - **活动管理**：团队创建者可管理本团队所有活动。
 - **签到统计**：查看活动总签到人数及个人签到次数。
 - **多种登录**：支持微信 OAuth 登录和匿名用户名登录。
+- **长期登录态**：微信授权采用静默方式（snsapi_base，用户无感知）；配合「记住我」令牌，登录态默认保留 1 年，会话失效后自动恢复，无需重复登录。
 
 ## 环境要求
 
@@ -21,7 +22,7 @@
 ## 快速部署
 
 1. 克隆代码到服务器。
-2. 导入数据库：`database.sql`。
+2. 导入数据库：`database.sql`。（已有旧库需先执行 `migrations/001_add_remember_token.sql` 增加令牌字段）
 3. 复制根目录的 `.env.example` 为 `.env` 并修改配置：
    ```bash
    cp .env.example .env
@@ -80,5 +81,6 @@ database.sql     数据库结构
 ## 安全提示
 
 - 生产环境务必将 `.env` 中的 `APP_SECRET` 修改为随机长字符串。
-- 如果使用 HTTPS，将 `app/Core/Session.php` 中的 `session.cookie_secure` 改为 `1`。
+- 登录态时长由 `.env` 的 `SESSION_LIFETIME` 控制（单位秒，默认 31536000 = 1 年）；cookie 的 `secure` 标志会在 HTTPS（含反向代理 `X-Forwarded-Proto: https`）下自动开启。
+- 长期登录意味着设备丢失后他人可在有效期内直接使用，建议在「我的」里避免设置过于简单的用户名密码；需要收紧时可把 `SESSION_LIFETIME` 调小。
 - 不要将 `.env` 提交到版本库。

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `nickname` VARCHAR(64) NOT NULL DEFAULT '',
     `avatar` VARCHAR(512) NOT NULL DEFAULT '',
     `password_hash` VARCHAR(255) DEFAULT NULL COMMENT '可选密码',
+    `remember_token_hash` VARCHAR(64) DEFAULT NULL COMMENT '「记住我」长期令牌的 SHA-256 哈希',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY `uk_users_username` (`username`),
