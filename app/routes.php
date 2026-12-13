@@ -113,3 +113,5 @@ $router->post('/admin/teams/{id}/delete', [AdminTeamController::class, 'delete']
 $router->get('/admin/teams/{id}/members', [AdminTeamController::class, 'members']);
 $router->post('/admin/teams/{id}/members/role', [AdminTeamController::class, 'setRole']);
 $router->post('/admin/teams/{id}/members/remove', [AdminTeamController::class, 'removeMember']);
+$router->get('/admin/teams/{id}/dashboard', [AdminTeamController::class, 'dashboard']);
+$router->get('/admin/teams/{id}/export', [AdminTeamController::class, 'export']);

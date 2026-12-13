@@ -3,11 +3,18 @@ $v = $this;
 $weekdays = ['日', '一', '二', '三', '四', '五', '六'];
 $startWeekday = $startDate ? '周' . $weekdays[(int) date('w', strtotime($startDate))] : '';
 $endWeekday = $endDate ? '周' . $weekdays[(int) date('w', strtotime($endDate))] : '';
+$activityName = $activityName ?? '';
+// 导出链接携带当前筛选条件，保证导出内容与页面展示一致
+$exportQuery = http_build_query([
+    'start_date' => $startDate,
+    'end_date' => $endDate,
+    'activity_name' => $activityName,
+]);
 ?>
 
 <div class="card">
     <div class="card-title">数据看板</div>
-    <form method="get" class="form-row" style="margin-bottom:12px;">
+    <form method="get" class="form-row" style="margin-bottom:0;">
         <div class="form-group">
             <label>开始日期</label>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -22,11 +29,17 @@ $endWeekday = $endDate ? '周' . $weekdays[(int) date('w', strtotime($endDate))]
                 <span id="end-weekday" class="meta"><?= $v->e($endWeekday) ?></span>
             </div>
         </div>
-        <div class="form-group" style="display:flex;align-items:flex-end;">
-            <button type="submit" class="btn-sm">筛选</button>
+        <div class="form-group" style="grid-column: 1 / -1; margin-bottom: 0;">
+            <label>活动名称</label>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input type="text" name="activity_name" value="<?= $v->e($activityName) ?>" placeholder="模糊搜索活动名称" autocomplete="off" style="flex:1;min-width:0;">
+                <button type="submit" class="btn-sm">筛选</button>
+                <button type="button" id="clear-filter" class="btn-sm secondary">清空</button>
+                <a href="/team/<?= $team['id'] ?>/dashboard" class="btn-sm secondary">重置</a>
+                <a href="/team/<?= $team['id'] ?>/export?<?= $v->e($exportQuery) ?>" class="btn-sm secondary">导出 Excel</a>
+            </div>
         </div>
     </form>
-    <a href="/team/<?= $team['id'] ?>/export?start_date=<?= $v->e($startDate) ?>&end_date=<?= $v->e($endDate) ?>" class="btn-sm secondary">导出 Excel</a>
 </div>
 
 <div class="card">
@@ -129,5 +142,16 @@ $endWeekday = $endDate ? '周' . $weekdays[(int) date('w', strtotime($endDate))]
             updateWeekday(input);
         });
     });
+
+    // 「清空」按钮：仅清空筛选表单内容（日期/活动名称/星期提示），需再点「筛选」生效
+    var clearBtn = document.getElementById('clear-filter');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            clearBtn.form.querySelectorAll('input[type="date"], input[type="text"]').forEach(function (input) {
+                input.value = '';
+                updateWeekday(input);
+            });
+        });
+    }
 })();
 </script>

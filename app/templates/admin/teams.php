@@ -56,6 +56,7 @@ $pg = $pg ?? ['page' => 1, 'totalPages' => 1, 'hasPrev' => false, 'hasNext' => f
                         <td><?= htmlspecialchars(date('Y-m-d', strtotime((string) $t['created_at']))) ?></td>
                         <td class="right">
                             <div class="row-actions">
+                                <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/teams/' . $tid . '/dashboard') ?>">看板</a>
                                 <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/teams/' . $tid . '/members') ?>">成员</a>
                                 <a class="btn btn-ghost btn-sm" href="<?= admin_url('/admin/teams/' . $tid . '/edit') ?>">编辑</a>
                                 <form method="post" action="<?= admin_url('/admin/teams/' . $tid . '/delete') ?>" class="inline-form" onsubmit="return confirm('确定要删除该团队吗？删除后无法恢复。');">

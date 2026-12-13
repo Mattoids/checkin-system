@@ -356,10 +356,14 @@ final class TeamController extends BaseController
 
         $startDate = $this->validateDate($request->get('start_date', ''));
         $endDate = $this->validateDate($request->get('end_date', ''));
-        [$startDate, $endDate] = $this->defaultDateRange($startDate, $endDate);
+        $activityName = trim((string) $request->get('activity_name', ''));
+        [$startDate, $endDate] = $this->resolveDateRange($startDate, $endDate, $activityName);
 
         $members = TeamMember::findMembersByTeamId((int) $team['id']);
-        $activities = Activity::findByTeamIdAndDateRange((int) $team['id'], $startDate, $endDate);
+        $activities = $this->filterActivitiesByName(
+            Activity::findByTeamIdAndDateRange((int) $team['id'], $startDate, $endDate),
+            $activityName
+        );
         $activityIds = array_map('intval', array_column($activities, 'id'));
         $counts = $this->teamCheckinCounts((int) $team['id'], $startDate, $endDate, $activityIds);
 
@@ -390,6 +394,7 @@ final class TeamController extends BaseController
             'totalCheckins' => array_sum($memberTotal),
             'startDate' => $startDate,
             'endDate' => $endDate,
+            'activityName' => $activityName,
             'nav' => 'me',
             'back' => '/team/' . $team['id'],
         ]);
@@ -409,10 +414,14 @@ final class TeamController extends BaseController
 
         $startDate = $this->validateDate($request->get('start_date', ''));
         $endDate = $this->validateDate($request->get('end_date', ''));
-        [$startDate, $endDate] = $this->defaultDateRange($startDate, $endDate);
+        $activityName = trim((string) $request->get('activity_name', ''));
+        [$startDate, $endDate] = $this->resolveDateRange($startDate, $endDate, $activityName);
 
         $members = TeamMember::findMembersByTeamId((int) $team['id']);
-        $activities = Activity::findByTeamIdAndDateRange((int) $team['id'], $startDate, $endDate);
+        $activities = $this->filterActivitiesByName(
+            Activity::findByTeamIdAndDateRange((int) $team['id'], $startDate, $endDate),
+            $activityName
+        );
         $activityIds = array_map('intval', array_column($activities, 'id'));
         $counts = $this->teamCheckinCounts((int) $team['id'], $startDate, $endDate, $activityIds);
 
@@ -492,6 +501,37 @@ final class TeamController extends BaseController
             return [$start, $end];
         }
         return [$startDate, $endDate];
+    }
+
+    /**
+     * 看板/导出共用的日期范围解析，与管理端规则一致：
+     * 任一日期为空时——若填写了活动名称，则清空日期按名称跨全部时间搜索；否则默认近一个月。
+     * @return array{0: string, 1: string}
+     */
+    private function resolveDateRange(string $startDate, string $endDate, string $activityName): array
+    {
+        if ($startDate === '' || $endDate === '') {
+            if ($activityName === '') {
+                return $this->defaultDateRange($startDate, $endDate);
+            }
+            return ['', ''];
+        }
+        return [$startDate, $endDate];
+    }
+
+    /**
+     * 按活动名称模糊过滤（不区分大小写），与管理端看板规则一致。
+     * @param array<array> $activities
+     * @return array<array>
+     */
+    private function filterActivitiesByName(array $activities, string $activityName): array
+    {
+        if ($activityName === '') {
+            return $activities;
+        }
+        return array_values(array_filter($activities, function (array $activity) use ($activityName): bool {
+            return mb_stripos((string) ($activity['title'] ?? ''), $activityName) !== false;
+        }));
     }
 
     /**

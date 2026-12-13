@@ -1181,3 +1181,133 @@ body.login-page {
 
     .pw-change-tips { margin: 0 16px 16px; }
 }
+/* =========================================================================
+   团队签到看板（/admin/teams/{id}/dashboard）
+   ========================================================================= */
+
+/* 静态统计卡片（非链接，不响应 hover 位移） */
+.stat-card-static:hover {
+    box-shadow: var(--shadow-sm);
+    transform: none;
+    cursor: default;
+}
+
+/* 签到看板：3 个统计卡片占满一行 */
+.stats-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+/* 日期筛选旁的星期提示 */
+.filter-weekday {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+
+.filter-weekday-sep {
+    color: var(--text-tertiary);
+}
+
+.filter-date {
+    max-width: 150px;
+}
+
+/* 活动名称输入框：伸展填满筛选行剩余空间 */
+.filter-grow {
+    flex: 1;
+    max-width: none;
+}
+
+/* 看板 / 导出 视图切换（位于卡片头部右侧） */
+.card-head-title {
+    min-width: 0;
+}
+
+.card-head-title .card-sub {
+    margin-top: 2px;
+}
+
+.view-switch {
+    display: inline-flex;
+    flex-shrink: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--card);
+}
+
+.view-switch a {
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+.view-switch a + a {
+    border-left: 1px solid var(--border-strong);
+}
+
+.view-switch a:hover {
+    color: var(--text);
+    background: var(--bg);
+}
+
+.view-switch a.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* 合计行 / 合计列强调 */
+.cell-strong {
+    font-weight: 600;
+}
+
+.row-total {
+    font-weight: 600;
+    background: var(--bg);
+}
+
+/* 导出样式：模拟 Excel 网格（全边框 + 表头底纹 + 紧凑单元格） */
+.card > .sheet-wrap {
+    margin: 0 20px 20px;
+}
+
+.sheet-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+}
+
+.sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--card);
+}
+
+.sheet-table th,
+.sheet-table td {
+    border: 1px solid var(--border-strong);
+    padding: 6px 14px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.sheet-table thead th {
+    background: var(--primary-light);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.sheet-table tbody tr:hover td {
+    background: var(--bg);
+}
+
+.sheet-table .sheet-strong {
+    font-weight: 600;
+}
+
+.sheet-table .sheet-total td {
+    font-weight: 600;
+    background: var(--primary-light);
+}
