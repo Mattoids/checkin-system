@@ -135,13 +135,15 @@ final class TeamController extends BaseController
         $this->requireAdmin();
         $team = $this->findTeamOrFail((int) ($params['id'] ?? 0));
 
-        $members = TeamMember::findMembersByTeamId((int) $team['id']);
+        $search = trim((string) $request->get('search', ''));
+        $members = TeamMember::findMembersByTeamId((int) $team['id'], $search);
 
         Response::html($this->render($request, 'team_members', [
             'pageTitle' => '团队成员',
             'activeNav' => 'teams',
             'team' => $team,
             'members' => $members,
+            'search' => $search,
         ]));
     }
 

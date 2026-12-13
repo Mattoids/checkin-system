@@ -118,17 +118,32 @@ final class TeamMember extends BaseModel
     }
 
     /**
+     * 查询团队成员。可选按关键词搜索：匹配用户用户名 / 昵称 / 团队内昵称。
+     *
      * @return array<array>
      */
-    public static function findMembersByTeamId(int $teamId): array
+    public static function findMembersByTeamId(int $teamId, string $search = ''): array
     {
+        $search = trim($search);
+
+        $where = 'tm.team_id = ?';
+        $params = [$teamId];
+        if ($search !== '') {
+            // 「成员」匹配用户名/昵称，「团队内昵称」匹配 display_name
+            $where .= ' AND (u.username LIKE ? OR u.nickname LIKE ? OR tm.display_name LIKE ?)';
+            $like = '%' . $search . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
         $members = Db::fetchAll(
-            "SELECT tm.*, u.nickname, u.avatar, " .
+            "SELECT tm.*, u.username, u.nickname, u.avatar, " .
             "COALESCE(tm.display_name, u.nickname, '') AS team_nickname " .
             "FROM `team_members` tm " .
             "INNER JOIN `users` u ON u.id = tm.user_id " .
-            "WHERE tm.team_id = ? ORDER BY tm.joined_at ASC",
-            [$teamId]
+            "WHERE {$where} ORDER BY tm.joined_at ASC",
+            $params
         );
 
         foreach ($members as $key => $member) {

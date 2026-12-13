@@ -1,10 +1,11 @@
 <?php
 /**
  * 团队成员管理页。
- * 依赖变量：$team、$members。
+ * 依赖变量：$team、$members、$search。
  */
 $team = is_array($team ?? null) ? $team : [];
 $members = $members ?? [];
+$search = trim((string) ($search ?? ''));
 $tid = (int) ($team['id'] ?? 0);
 
 $roleLabels = ['owner' => '创建者', 'admin' => '管理员', 'member' => '成员'];
@@ -14,9 +15,19 @@ $roleOptions = ['owner' => '创建者', 'admin' => '管理员', 'member' => '成
 <div class="page-header">
     <div>
         <h1 class="page-title">团队成员</h1>
-        <p class="page-sub"><?= htmlspecialchars((string) ($team['name'] ?? '')) ?> · 共 <?= count($members) ?> 名成员</p>
+        <p class="page-sub"><?= htmlspecialchars((string) ($team['name'] ?? '')) ?> · 共 <?= count($members) ?> 名成员<?= $search !== '' ? '（筛选自全部成员）' : '' ?></p>
     </div>
     <a class="btn btn-ghost" href="/admin/teams">返回团队列表</a>
+</div>
+
+<div class="filter-bar">
+    <form class="filter-form" method="get" action="/admin/teams/<?= $tid ?>/members">
+        <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="搜索成员用户名 / 昵称 / 团队内昵称" class="filter-input" autocomplete="off">
+        <button type="submit" class="btn btn-primary btn-sm">筛选</button>
+        <?php if ($search !== ''): ?>
+            <a href="/admin/teams/<?= $tid ?>/members" class="btn btn-ghost btn-sm">重置</a>
+        <?php endif; ?>
+    </form>
 </div>
 
 <div class="card">
@@ -27,7 +38,7 @@ $roleOptions = ['owner' => '创建者', 'admin' => '管理员', 'member' => '成
 
     <?php if (empty($members)): ?>
         <div class="empty-state">
-            <p>该团队暂无成员</p>
+            <p><?= $search !== '' ? '没有匹配的成员' : '该团队暂无成员' ?></p>
         </div>
     <?php else: ?>
         <div class="table-wrap">
