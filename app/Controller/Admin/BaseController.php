@@ -137,17 +137,23 @@ abstract class BaseController
     }
 
     /**
-     * 构造保留当前筛选条件、仅切换页码的链接。
+     * 构造分页链接：白名单保留各列表页的筛选参数（search / team_id），
+     * 其他参数（如主机伪静态注入的 s）一律丢弃。
      */
     protected function paginationUrl(int $page): string
     {
-        $query = $_GET;
+        $query = [];
+        foreach (['search', 'team_id'] as $key) {
+            $value = $_GET[$key] ?? null;
+            if (is_scalar($value) && (string) $value !== '') {
+                $query[$key] = $value;
+            }
+        }
         $query['page'] = $page;
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
-        $qs = http_build_query($query);
         // 安全入口中间件已把 REQUEST_URI 中的入口前缀剥离，
         // 这里必须经 admin_url() 补回，否则分页链接会因缺失前缀被拦截（404）
-        return admin_url($path) . ($qs !== '' ? '?' . $qs : '');
+        return admin_url($path) . '?' . http_build_query($query);
     }
 
     /**
