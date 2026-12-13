@@ -23,6 +23,17 @@ $request = new Request();
 $router = new Router();
 $view = new View();
 
+// 管理端总开关：ADMIN_ENABLED 未开启时，拒绝访问所有 /admin 路径（含登录页）。
+// 默认关闭（fail-closed），需在 .env 显式设置 ADMIN_ENABLED=true 才能启用。
+$router->middleware(function (Request $req) {
+    $path = $req->path();
+    $isAdminPath = $path === '/admin' || strpos($path, '/admin/') === 0;
+    if ($isAdminPath && !envBool('ADMIN_ENABLED', false)) {
+        Response::error('管理端已停用，请在 .env 中设置 ADMIN_ENABLED=true 后重试', 403);
+    }
+    return null;
+});
+
 // 全局中间件：注入 view 到请求属性，供控制器使用
 $router->middleware(function (Request $req) use ($view) {
     $req->view = $view;
