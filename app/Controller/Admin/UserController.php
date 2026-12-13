@@ -125,8 +125,12 @@ final class UserController extends BaseController
         $where = '1=1';
         $params = [];
         if ($search !== '') {
-            $where = '(username LIKE ? OR nickname LIKE ?)';
-            $params = ['%' . $search . '%', '%' . $search . '%'];
+            // 支持按用户名 / 昵称 / 团队内昵称筛选
+            $where = '(u.username LIKE ? OR u.nickname LIKE ? OR EXISTS (
+                SELECT 1 FROM `team_members` tm WHERE tm.user_id = u.id AND tm.display_name LIKE ?
+            ))';
+            $like = '%' . $search . '%';
+            $params = [$like, $like, $like];
         }
 
         $users = Db::fetchAll(
@@ -138,6 +142,33 @@ final class UserController extends BaseController
              ORDER BY u.id ASC",
             $params
         );
+
+        // 补充每个用户的团队内昵称（同一用户在不同团队可能有不同昵称）
+        $teamNicksByUser = [];
+        if (!empty($users)) {
+            $ids = array_map('intval', array_column($users, 'id'));
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            $memberships = Db::fetchAll(
+                "SELECT tm.user_id, tm.display_name, t.name AS team_name
+                 FROM `team_members` tm
+                 INNER JOIN `teams` t ON t.id = tm.team_id
+                 WHERE tm.user_id IN ({$ph})
+                   AND tm.display_name IS NOT NULL
+                   AND TRIM(tm.display_name) <> ''
+                 ORDER BY tm.id ASC",
+                $ids
+            );
+            foreach ($memberships as $m) {
+                $teamNicksByUser[(int) $m['user_id']][] = [
+                    'nickname' => trim((string) $m['display_name']),
+                    'team_name' => (string) $m['team_name'],
+                ];
+            }
+        }
+        foreach ($users as &$u) {
+            $u['team_nicknames'] = $teamNicksByUser[(int) $u['id']] ?? [];
+        }
+        unset($u);
 
         Response::html($this->render($request, 'merge_users', [
             'pageTitle' => '合并用户',
