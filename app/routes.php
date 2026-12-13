@@ -7,6 +7,12 @@ use App\Controller\CheckinController;
 use App\Controller\TeamController;
 use App\Controller\UserController;
 
+use App\Controller\Admin\AuthController as AdminAuthController;
+use App\Controller\Admin\DashboardController as AdminDashboardController;
+use App\Controller\Admin\ActivityController as AdminActivityController;
+use App\Controller\Admin\UserController as AdminUserController;
+use App\Controller\Admin\TeamController as AdminTeamController;
+
 /** @var App\Core\Router $router */
 
 // 首页 / 签到
@@ -61,3 +67,49 @@ $router->post('/team/{id}/unset-admin', [TeamController::class, 'unsetAdmin']);
 $router->get('/team/{id}/activities', [TeamController::class, 'activities']);
 $router->get('/team/{id}/dashboard', [TeamController::class, 'dashboard']);
 $router->get('/team/{id}/export', [TeamController::class, 'export']);
+
+/* -------------------------------------------------------------------------
+ * 管理端（Admin）
+ * 独立会话键 admin_id，账号存于 admins 表，与前台用户体系隔离。
+ * 路由顺序：字面量路径（login / logout / change-password / store 等）须先于
+ * 带参数路径（{id}）注册，避免字面量被参数通配。
+ * ---------------------------------------------------------------------- */
+
+// 仪表盘
+$router->get('/admin', [AdminDashboardController::class, 'index']);
+
+// 认证
+$router->get('/admin/login', [AdminAuthController::class, 'login']);
+$router->post('/admin/login', [AdminAuthController::class, 'login']);
+$router->get('/admin/logout', [AdminAuthController::class, 'logout']);
+$router->get('/admin/change-password', [AdminAuthController::class, 'changePassword']);
+$router->post('/admin/change-password', [AdminAuthController::class, 'changePassword']);
+
+// 活动管理
+$router->get('/admin/activities', [AdminActivityController::class, 'list']);
+$router->get('/admin/activities/create', [AdminActivityController::class, 'create']);
+$router->post('/admin/activities/store', [AdminActivityController::class, 'store']);
+$router->get('/admin/activities/{id}/edit', [AdminActivityController::class, 'edit']);
+$router->post('/admin/activities/{id}/update', [AdminActivityController::class, 'update']);
+$router->post('/admin/activities/{id}/delete', [AdminActivityController::class, 'delete']);
+
+// 用户管理
+// 注意：字面量 /admin/users/merge 须先于 /admin/users/{id} 注册，
+// 否则 {id} 会把 "merge" 通配成参数。
+$router->get('/admin/users', [AdminUserController::class, 'list']);
+$router->get('/admin/users/merge', [AdminUserController::class, 'mergeForm']);
+$router->post('/admin/users/merge', [AdminUserController::class, 'merge']);
+$router->get('/admin/users/{id}', [AdminUserController::class, 'detail']);
+$router->post('/admin/users/{id}/delete', [AdminUserController::class, 'delete']);
+$router->post('/admin/users/{id}/clear-password', [AdminUserController::class, 'clearPassword']);
+
+// 团队管理
+$router->get('/admin/teams', [AdminTeamController::class, 'list']);
+$router->get('/admin/teams/create', [AdminTeamController::class, 'create']);
+$router->post('/admin/teams/store', [AdminTeamController::class, 'store']);
+$router->get('/admin/teams/{id}/edit', [AdminTeamController::class, 'edit']);
+$router->post('/admin/teams/{id}/update', [AdminTeamController::class, 'update']);
+$router->post('/admin/teams/{id}/delete', [AdminTeamController::class, 'delete']);
+$router->get('/admin/teams/{id}/members', [AdminTeamController::class, 'members']);
+$router->post('/admin/teams/{id}/members/role', [AdminTeamController::class, 'setRole']);
+$router->post('/admin/teams/{id}/members/remove', [AdminTeamController::class, 'removeMember']);

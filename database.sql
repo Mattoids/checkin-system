@@ -94,3 +94,18 @@ CREATE TABLE IF NOT EXISTS `activity_draws` (
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     KEY `idx_activity_draws_activity` (`activity_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `admins` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `username` VARCHAR(64) NOT NULL COMMENT '登录用户名，唯一',
+    `password_hash` VARCHAR(255) NOT NULL COMMENT 'bcrypt 密码哈希',
+    `last_login_at` DATETIME DEFAULT NULL COMMENT '最近登录时间',
+    `last_login_ip` VARCHAR(45) DEFAULT NULL COMMENT '最近登录 IP（兼容 IPv6）',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `uk_admins_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 默认管理员账号（bcrypt: admin123），部署后请立即修改密码
+INSERT IGNORE INTO `admins` (`username`, `password_hash`)
+VALUES ('admin', '$2y$10$k8Fyep4e7MWBTNGBprwtJuqFZ6VL6Gqc/Glhv.qzEEOoSbO3Be/wi');

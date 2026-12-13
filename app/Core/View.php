@@ -35,7 +35,12 @@ final class View
 
         if ($this->layout !== null) {
             $data = array_merge($this->data, ['content' => $content]);
-            return $this->partial('layout/' . $this->layout, $data);
+            // 布局名含 "/" 时视为相对 templates 根的路径（如 admin/layout），
+            // 否则沿用旧的 layout/ 前缀（如 layout => layout/layout）。
+            $layoutFile = strpos($this->layout, '/') !== false
+                ? $this->layout
+                : 'layout/' . $this->layout;
+            return $this->partial($layoutFile, $data);
         }
 
         return $content;

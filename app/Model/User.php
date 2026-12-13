@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use App\Core\Db;
+
 final class User extends BaseModel
 {
     protected static string $table = 'users';
@@ -139,5 +141,158 @@ final class User extends BaseModel
         }
         self::update($userId, ['nickname' => $name]);
         return true;
+    }
+
+    /**
+     * 删除用户及其全部关联数据（签到记录、团队关系）。
+     */
+    public static function deleteWithRelations(int $userId): void
+    {
+        Db::begin();
+        try {
+            Db::delete('checkins', 'user_id = ?', [$userId]);
+            Db::delete('team_members', 'user_id = ?', [$userId]);
+            self::delete($userId);
+            Db::commit();
+        } catch (\Throwable $e) {
+            Db::rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * 清空用户登录密码（置为空）。清空后该用户仅用用户名即可匿名登录。
+     *
+     * @return array{success: bool, message: string}
+     */
+    public static function clearPassword(int $userId): array
+    {
+        $user = self::findById($userId);
+        if (!$user) {
+            return ['success' => false, 'message' => '用户不存在'];
+        }
+        self::update($userId, ['password_hash' => null]);
+        return ['success' => true, 'message' => '登录密码已清空'];
+    }
+
+    /**
+     * 合并用户：将多个源账号的数据（签到记录、团队归属、创建的活动 / 团队）
+     * 全部转移到一个保留账号，随后删除源账号。
+     *
+     * 冲突处理（保留账号优先）：
+     * - 签到记录：若保留账号已有同一（活动 + 日期）的签到，则丢弃源账号的该条。
+     * - 团队成员：若保留账号已是该团队成员，则丢弃源账号的该条成员关系。
+     *
+     * 注意：openid / unionid / 密码等身份凭据保留在各自账号上，不会转移；
+     * 被合并账号删除后其 username 唯一键随之释放。
+     *
+     * @param int   $targetId  保留账号 ID
+     * @param int[] $sourceIds 被合并的账号 ID 列表
+     * @return array{success: bool, message: string, merged: int, moved_checkins: int, moved_memberships: int}
+     */
+    public static function mergeInto(int $targetId, array $sourceIds): array
+    {
+        $targetId = (int) $targetId;
+        $sourceIds = array_values(array_unique(array_map('intval', $sourceIds)));
+        $sourceIds = array_values(array_filter($sourceIds, static fn (int $id): bool => $id > 0 && $id !== $targetId));
+
+        if ($targetId <= 0) {
+            return self::mergeResult(false, '保留账号无效');
+        }
+        if (empty($sourceIds)) {
+            return self::mergeResult(false, '请至少选择一个有效被合并账号');
+        }
+        if (!self::findById($targetId)) {
+            return self::mergeResult(false, '保留账号不存在');
+        }
+
+        $movedCheckins = 0;
+        $movedMemberships = 0;
+        $mergedCount = 0;
+
+        Db::begin();
+        try {
+            foreach ($sourceIds as $sid) {
+                if (!self::findById($sid)) {
+                    continue;
+                }
+
+                // 1) 丢弃源账号中与保留账号重复的签到（同活动 + 同日期），保留账号优先
+                Db::query(
+                    'DELETE c FROM `checkins` c
+                     INNER JOIN `checkins` t
+                        ON t.`user_id` = ? AND t.`activity_id` = c.`activity_id` AND t.`checkin_date` = c.`checkin_date`
+                     WHERE c.`user_id` = ?',
+                    [$targetId, $sid]
+                );
+
+                // 2) 将源账号剩余签到全部迁移到保留账号
+                $movedCheckins += self::countUserCheckins($sid);
+                Db::query('UPDATE `checkins` SET `user_id` = ? WHERE `user_id` = ?', [$targetId, $sid]);
+
+                // 3) 丢弃源账号中与保留账号重复的团队关系（同团队），保留账号优先
+                Db::query(
+                    'DELETE tm FROM `team_members` tm
+                     INNER JOIN `team_members` t
+                        ON t.`user_id` = ? AND t.`team_id` = tm.`team_id`
+                     WHERE tm.`user_id` = ?',
+                    [$targetId, $sid]
+                );
+
+                // 4) 将源账号剩余成员关系全部迁移到保留账号
+                $movedMemberships += self::countUserTeamMemberships($sid);
+                Db::query('UPDATE `team_members` SET `user_id` = ? WHERE `user_id` = ?', [$targetId, $sid]);
+
+                // 5) 转移源账号创建的活动 / 团队
+                Db::query('UPDATE `activities` SET `creator_id` = ? WHERE `creator_id` = ?', [$targetId, $sid]);
+                Db::query('UPDATE `teams` SET `creator_id` = ? WHERE `creator_id` = ?', [$targetId, $sid]);
+
+                // 6) 删除源账号（其密码 / openid 等身份字段随账号一并清除）
+                Db::query('DELETE FROM `users` WHERE `id` = ?', [$sid]);
+
+                $mergedCount++;
+            }
+
+            Db::commit();
+        } catch (\Throwable $e) {
+            Db::rollback();
+            return self::mergeResult(false, '合并失败：' . $e->getMessage());
+        }
+
+        return self::mergeResult(true, '合并成功', $movedCheckins, $movedMemberships, $mergedCount);
+    }
+
+    /**
+     * 统计某用户的签到记录数。
+     */
+    private static function countUserCheckins(int $userId): int
+    {
+        $row = Db::fetch('SELECT COUNT(*) AS cnt FROM `checkins` WHERE `user_id` = ?', [$userId]);
+        return (int) ($row['cnt'] ?? 0);
+    }
+
+    /**
+     * 统计某用户的团队成员关系数。
+     */
+    private static function countUserTeamMemberships(int $userId): int
+    {
+        $row = Db::fetch('SELECT COUNT(*) AS cnt FROM `team_members` WHERE `user_id` = ?', [$userId]);
+        return (int) ($row['cnt'] ?? 0);
+    }
+
+    /**
+     * 统一构造合并结果返回数组。
+     *
+     * @return array{success: bool, message: string, merged: int, moved_checkins: int, moved_memberships: int}
+     */
+    private static function mergeResult(bool $success, string $message, int $movedCheckins = 0, int $movedMemberships = 0, int $merged = 0): array
+    {
+        return [
+            'success' => $success,
+            'message' => $message,
+            'merged' => $merged,
+            'moved_checkins' => $movedCheckins,
+            'moved_memberships' => $movedMemberships,
+        ];
     }
 }

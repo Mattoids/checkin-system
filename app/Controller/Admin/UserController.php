@@ -1,0 +1,196 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Core\Db;
+use App\Core\Request;
+use App\Core\Response;
+use App\Model\User;
+
+/**
+ * 管理端用户管理：列表 / 详情 / 删除 / 合并 / 清空密码。
+ * 管理员可跨团队查看所有用户，不受前台「仅本团队」限制。
+ */
+final class UserController extends BaseController
+{
+    public function list(Request $request): void
+    {
+        $this->requireAdmin();
+
+        $search = trim((string) $request->get('search', ''));
+
+        $where = '1=1';
+        $params = [];
+        if ($search !== '') {
+            $where = '(u.username LIKE ? OR u.nickname LIKE ?)';
+            $params = ['%' . $search . '%', '%' . $search . '%'];
+        }
+
+        $total = (int) (Db::fetch("SELECT COUNT(*) AS cnt FROM `users` u WHERE {$where}", $params)['cnt'] ?? 0);
+        $pg = $this->pagination($total);
+
+        $users = Db::fetchAll(
+            "SELECT u.*,
+                    (SELECT COUNT(*) FROM `team_members` tm WHERE tm.user_id = u.id) AS team_count,
+                    (SELECT COUNT(*) FROM `checkins` c WHERE c.user_id = u.id) AS checkin_count
+             FROM `users` u
+             WHERE {$where}
+             ORDER BY u.id DESC
+             LIMIT {$pg['limit']} OFFSET {$pg['offset']}",
+            $params
+        );
+
+        Response::html($this->render($request, 'users', [
+            'pageTitle' => '用户管理',
+            'activeNav' => 'users',
+            'users' => $users,
+            'search' => $search,
+            'pg' => $pg,
+        ]));
+    }
+
+    public function detail(Request $request, array $params): void
+    {
+        $this->requireAdmin();
+        $userId = (int) ($params['id'] ?? 0);
+        $user = User::findById($userId);
+        if (!$user) {
+            $this->error('用户不存在', '/admin/users');
+            return;
+        }
+
+        $teams = Db::fetchAll(
+            "SELECT t.id, t.name, t.team_code, tm.role, tm.display_name, tm.joined_at
+             FROM `teams` t
+             INNER JOIN `team_members` tm ON tm.team_id = t.id
+             WHERE tm.user_id = ?
+             ORDER BY t.id DESC",
+            [$userId]
+        );
+
+        $checkins = Db::fetchAll(
+            "SELECT c.id, c.checkin_date, c.checkin_at, c.team_id,
+                    a.title AS activity_title, a.act_id
+             FROM `checkins` c
+             INNER JOIN `activities` a ON a.id = c.activity_id
+             WHERE c.user_id = ?
+             ORDER BY c.checkin_at DESC
+             LIMIT 20",
+            [$userId]
+        );
+
+        Response::html($this->render($request, 'user_detail', [
+            'pageTitle' => '用户详情',
+            'activeNav' => 'users',
+            'user' => $user,
+            'teams' => $teams,
+            'checkins' => $checkins,
+        ]));
+    }
+
+    public function delete(Request $request, array $params): void
+    {
+        $this->requireAdmin();
+        $userId = (int) ($params['id'] ?? 0);
+        $user = User::findById($userId);
+        if (!$user) {
+            $this->error('用户不存在', '/admin/users');
+            return;
+        }
+
+        Db::begin();
+        try {
+            Db::delete('checkins', 'user_id = ?', [$userId]);
+            Db::delete('team_members', 'user_id = ?', [$userId]);
+            User::delete($userId);
+            Db::commit();
+        } catch (\Throwable $e) {
+            Db::rollback();
+            $this->error('删除失败：' . $e->getMessage(), '/admin/users');
+            return;
+        }
+
+        $this->success('用户已删除', '/admin/users');
+    }
+
+    /**
+     * 合并用户：GET 展示合并表单（选择保留账号与被合并账号）。
+     */
+    public function mergeForm(Request $request): void
+    {
+        $this->requireAdmin();
+
+        $search = trim((string) $request->get('search', ''));
+        $where = '1=1';
+        $params = [];
+        if ($search !== '') {
+            $where = '(username LIKE ? OR nickname LIKE ?)';
+            $params = ['%' . $search . '%', '%' . $search . '%'];
+        }
+
+        $users = Db::fetchAll(
+            "SELECT u.id, u.username, u.nickname,
+                    (SELECT COUNT(*) FROM `checkins` c WHERE c.user_id = u.id) AS checkin_count,
+                    (SELECT COUNT(*) FROM `team_members` tm WHERE tm.user_id = u.id) AS team_count
+             FROM `users` u
+             WHERE {$where}
+             ORDER BY u.id ASC",
+            $params
+        );
+
+        Response::html($this->render($request, 'merge_users', [
+            'pageTitle' => '合并用户',
+            'activeNav' => 'users',
+            'users' => $users,
+            'search' => $search,
+        ]));
+    }
+
+    /**
+     * 合并用户：POST 执行合并。
+     */
+    public function merge(Request $request): void
+    {
+        $this->requireAdmin();
+
+        $targetId = (int) $request->post('target_id', 0);
+        $sourceIds = $request->post('source_ids', []);
+        $sourceIds = is_array($sourceIds) ? array_map('intval', $sourceIds) : [];
+        $sourceIds = array_values(array_unique($sourceIds));
+
+        if ($targetId <= 0) {
+            $this->error('请选择保留账号', '/admin/users/merge');
+            return;
+        }
+        if (empty($sourceIds)) {
+            $this->error('请至少选择一个被合并账号', '/admin/users/merge');
+            return;
+        }
+
+        $result = User::mergeInto($targetId, $sourceIds);
+        if (!$result['success']) {
+            $this->error($result['message'], '/admin/users/merge');
+            return;
+        }
+
+        $this->success('用户合并成功', '/admin/users');
+    }
+
+    /**
+     * 清空用户登录密码（置为空），清空后该用户仅用用户名即可匿名登录。
+     */
+    public function clearPassword(Request $request, array $params): void
+    {
+        $this->requireAdmin();
+        $userId = (int) ($params['id'] ?? 0);
+
+        $result = User::clearPassword($userId);
+        if (!$result['success']) {
+            $this->error($result['message'], '/admin/users');
+            return;
+        }
+
+        $this->success($result['message'], '/admin/users');
+    }
+}
