@@ -43,6 +43,31 @@ final class User extends BaseModel
     }
 
     /**
+     * 将微信 openid 绑定到指定账号。若该 openid 已属于其他账号则拒绝。
+     * 返回 ['success' => bool, 'user' => array|null, 'message' => string]
+     */
+    public static function bindWechat(int $userId, string $openid, string $unionid = ''): array
+    {
+        $openid = trim($openid);
+        if ($openid === '') {
+            return ['success' => false, 'user' => null, 'message' => '微信授权信息无效'];
+        }
+
+        $existing = self::findByOpenid($openid);
+        if ($existing && (int) $existing['id'] !== $userId) {
+            return ['success' => false, 'user' => null, 'message' => '该微信已绑定其他账号'];
+        }
+
+        $data = ['openid' => $openid];
+        if ($unionid !== '') {
+            $data['unionid'] = $unionid;
+        }
+        self::update($userId, $data);
+
+        return ['success' => true, 'user' => self::findById($userId), 'message' => '绑定成功'];
+    }
+
+    /**
      * 匿名登录：用户名不存在则创建，存在则校验密码（如果有）。
      * 返回 ['success' => bool, 'user' => array|null, 'message' => string]
      */

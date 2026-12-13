@@ -13,12 +13,19 @@
         }, 2000);
     }
 
-    function openWechatPopup(backUrl) {
-        var url = '/auth/login?popup=1&back=' + encodeURIComponent(backUrl || location.href);
+    function openAuthPopup(url, name) {
         var w = 600, h = 600;
         var left = (window.screen.width - w) / 2;
         var top = (window.screen.height - h) / 2;
-        window.open(url, 'checkin_login', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',toolbar=no,menubar=no,scrollbars=yes,resizable=yes');
+        window.open(url, name, 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',toolbar=no,menubar=no,scrollbars=yes,resizable=yes');
+    }
+
+    function openWechatPopup(backUrl) {
+        openAuthPopup('/auth/login?popup=1&back=' + encodeURIComponent(backUrl || location.href), 'checkin_login');
+    }
+
+    function openBindPopup() {
+        openAuthPopup('/auth/wechat/bind?popup=1&back=' + encodeURIComponent('/me'), 'checkin_bind');
     }
 
     function getCsrfToken() {
@@ -170,6 +177,13 @@
         if (target.matches('.js-wechat-login')) {
             e.preventDefault();
             openWechatPopup(location.href);
+            return;
+        }
+
+        // 绑定微信到当前账号
+        if (target.matches('.js-bind-wechat')) {
+            e.preventDefault();
+            openBindPopup();
             return;
         }
 

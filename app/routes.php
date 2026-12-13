@@ -20,6 +20,7 @@ $router->get('/statistics', [CheckinController::class, 'statistics']);
 // 认证
 $router->get('/auth/login', [AuthController::class, 'login']);
 $router->get('/auth/wechat/callback', [AuthController::class, 'callback']);
+$router->get('/auth/wechat/bind', [AuthController::class, 'bindWechat']);
 $router->get('/auth/logout', [AuthController::class, 'logout']);
 $router->post('/auth/anonymous/login', [AuthController::class, 'anonymousLogin']);
 

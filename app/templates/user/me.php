@@ -70,6 +70,16 @@
         <button type="button" class="btn btn-sm js-save-password"><?= !empty($user['password_hash']) ? '修改密码' : '设置密码' ?></button>
     </form>
 
+    <div class="card">
+        <div class="card-title">微信一键登录</div>
+        <?php if (!empty($user['openid'])): ?>
+            <p class="meta">已绑定微信，可直接用微信一键登录本账号</p>
+        <?php else: ?>
+            <p class="meta">绑定后，用微信打开即可直接登录本账号，签到与团队数据不丢失</p>
+            <button type="button" class="btn secondary btn-block js-bind-wechat" style="margin-top:8px;">绑定微信</button>
+        <?php endif; ?>
+    </div>
+
     <a href="/auth/logout" class="btn danger" style="margin-top:12px;">退出登录</a>
 <?php else: ?>
     <div class="empty-state">

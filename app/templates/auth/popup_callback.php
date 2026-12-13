@@ -12,7 +12,7 @@
 </head>
 <body>
     <div class="icon"></div>
-    <p>登录成功，正在关闭窗口…</p>
+    <p><?= htmlspecialchars($title ?? '登录成功') ?>，正在关闭窗口…</p>
 
     <script>
         (function () {
